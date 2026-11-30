@@ -14,6 +14,7 @@ score, a timeline, filters, and a generated incident report.
 | Page | What the analyst gets |
 |---|---|
 | **Command Centre** | KPIs, failed-login and network charts, priority alerts, filterable logs, an editable investigation notebook, and data-quality checks. |
+| **Walkthrough** | A 4-minute narrated video explaining the app, plus a downloadable copy and full transcript. |
 | **Investigation** | The combined 149-event factory log on a colour-coded timeline, a 0-100 risk score, severity filters, the alert evidence, and recommended actions. |
 | **Message Checker** | A Naive Bayes phishing classifier with confidence, recognised signal words, and a scored table of every practice message. |
 | **Incident Report** | Final checklist, analyst notes, auto-generated findings, and one-click download of the finished Markdown report. |
@@ -73,7 +74,11 @@ FIT Program/
 │  └─ factory_security_logs.csv
 ├─ reports/Incident_Report.md
 ├─ screenshots/
+├─ videos/
+│  ├─ walkthrough.mp4              # narrated guide shown in the app
+│  └─ Walkthrough_Transcript.md
 ├─ tests/run_checks.py
+├─ tools/make_walkthrough.py       # rebuilds the video and transcript
 ├─ .streamlit/config.toml
 └─ requirements.txt
 ```
@@ -97,6 +102,7 @@ python app/detect_logins.py      # print R1 and R2 alerts
 python app/message_model.py      # classify sample messages
 python app/report_builder.py     # refresh reports/Incident_Report.md
 python tests/run_checks.py       # full automated test plan
+py tools/make_walkthrough.py     # rebuild the narrated video + transcript
 ```
 
 ## Test plan
@@ -113,6 +119,6 @@ the report sections. It exits with code 1 if a check fails.
 - **Alert Builder** - six rules in `detections.py`, each with a written reason and action.
 - **Dashboard Engineer** - four pages, KPIs, charts, filters, timeline, downloads.
 - **Incident Analyst** - `reports/Incident_Report.md` with evidence, risk, and actions.
-- **Showcase Ready** - the Incident Report page doubles as a demo script.
+- **Showcase Ready** - the Walkthrough page plays a narrated tour, with a transcript and screenshot as evidence.
 
 All data is fictional. This project is for learning defence only.

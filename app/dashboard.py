@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""Odin FIT  - Cyber Defence Command Centre.
+"""Odin Fit team - Cyber Defence Command Centre.
 
-Run from the project folder:
+Run from the FIT Program folder:
 
-    streamlit run app/dashboard.py
+    py -m streamlit run app/dashboard.py
 
 The app is a learning tool. Every log row is fictional practice data.
 """
@@ -24,7 +24,13 @@ import streamlit as st
 from config import ANALYST_NAME, PROJECT_NAME, SHIFT_LABEL, TEAM_NAME
 from data_loader import load_all
 from theme import SHIELD_SVG, inject_css
-from views import command_centre, incident_report, investigation, message_checker
+from views import (
+    command_centre,
+    incident_report,
+    investigation,
+    message_checker,
+    walkthrough,
+)
 
 st.set_page_config(
     page_title=f"{PROJECT_NAME} | {TEAM_NAME}",
@@ -42,6 +48,7 @@ def get_bundle():
 
 PAGES = {
     "\U0001f3e0  Command Centre": command_centre.render,
+    "\U0001f3ac  Walkthrough": walkthrough.render,
     "\U0001f50e  Investigation": investigation.render,
     "\u2709\ufe0f  Message Checker": message_checker.render,
     "\U0001f4c4  Incident Report": incident_report.render,
@@ -52,15 +59,13 @@ def sidebar(bundle) -> callable:
     """Brand block, navigation, and the safety reminder."""
     with st.sidebar:
         st.markdown(
-            f"""
-            <div class="nt-side-brand">
-              {SHIELD_SVG}
-              <div>
-                <b>{TEAM_NAME}</b>
-                <small>{PROJECT_NAME}</small>
-              </div>
-            </div>
-            """,
+            f'<div class="nt-side-brand">\n'
+            f'{SHIELD_SVG}\n'
+            f'  <div>\n'
+            f'    <b>{TEAM_NAME}</b>\n'
+            f'    <small>{PROJECT_NAME}</small>\n'
+            f'  </div>\n'
+            f'</div>',
             unsafe_allow_html=True,
         )
 

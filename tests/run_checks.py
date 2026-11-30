@@ -127,6 +127,15 @@ def main() -> int:
     check("report includes the admin finding", "203.0.113.45" in report)
     check("report uses toy-log safety wording", "fictional practice logs" in report.lower())
 
+    # ------------------------------------------------------------ walkthrough
+    video = PROJECT_DIR / "videos" / "walkthrough.mp4"
+    check("walkthrough video exists", video.is_file())
+    check(
+        "walkthrough video has content",
+        video.is_file() and video.stat().st_size > 1_000_000,
+        f"{video.stat().st_size / 1_000_000:.1f} MB" if video.is_file() else "missing",
+    )
+
     # --------------------------------------------------------------- output
     width = max(len(name) for name, _, _ in RESULTS)
     failures = 0

@@ -13,6 +13,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = BASE_DIR / "data"
 REPORTS_DIR = BASE_DIR / "reports"
 SCREENSHOTS_DIR = BASE_DIR / "screenshots"
+VIDEO_DIR = BASE_DIR / "videos"
+WALKTHROUGH_VIDEO = VIDEO_DIR / "walkthrough.mp4"
+WALKTHROUGH_TRANSCRIPT = VIDEO_DIR / "Walkthrough_Transcript.md"
 
 # ------------------------------------------------------------------ branding
 BRAND_NAME = "Odin Fit"
