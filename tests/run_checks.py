@@ -135,6 +135,21 @@ def main() -> int:
         video.is_file() and video.stat().st_size > 1_000_000,
         f"{video.stat().st_size / 1_000_000:.1f} MB" if video.is_file() else "missing",
     )
+    screens_dir = PROJECT_DIR / "videos" / "screens"
+    screenshots = sorted(screens_dir.glob("*.png"))
+    check(
+        "walkthrough has real dashboard screenshots",
+        len(screenshots) >= 20,
+        f"{len(screenshots)} captured sections",
+    )
+    transcript = PROJECT_DIR / "videos" / "Walkthrough_Transcript.md"
+    script = transcript.read_text(encoding="utf-8") if transcript.is_file() else ""
+    check("script has a screenshot guide", "## Screenshot guide" in script)
+    check(
+        "script explains every screenshot",
+        all(shot.name in script for shot in screenshots),
+        f"{len(screenshots)} explained",
+    )
 
     # --------------------------------------------------------------- output
     width = max(len(name) for name, _, _ in RESULTS)

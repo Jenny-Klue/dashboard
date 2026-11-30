@@ -14,10 +14,10 @@ score, a timeline, filters, and a generated incident report.
 | Page | What the analyst gets |
 |---|---|
 | **Command Centre** | KPIs, failed-login and network charts, priority alerts, filterable logs, an editable investigation notebook, and data-quality checks. |
-| **Walkthrough** | A 4-minute narrated video explaining the app, plus a downloadable copy and full transcript. |
+| **Walkthrough** | A silent 4-minute video with 23 real dashboard screenshots, each explained on its slide, plus a downloadable copy and full recording script. |
 | **Investigation** | The combined 149-event factory log on a colour-coded timeline, a 0-100 risk score, severity filters, the alert evidence, and recommended actions. |
 | **Message Checker** | A Naive Bayes phishing classifier with confidence, recognised signal words, and a scored table of every practice message. |
-| **Incident Report** | Final checklist, analyst notes, auto-generated findings, and one-click download of the finished Markdown report. |
+| **Incident Report** | Analyst notes, auto-generated findings, and one-click download of the finished Markdown report. |
 
 ### Detection rules
 
@@ -102,14 +102,16 @@ python app/detect_logins.py      # print R1 and R2 alerts
 python app/message_model.py      # classify sample messages
 python app/report_builder.py     # refresh reports/Incident_Report.md
 python tests/run_checks.py       # full automated test plan
-py tools/make_walkthrough.py     # rebuild the narrated video + transcript
+py tools/capture_walkthrough_shots.py  # refresh real dashboard screenshots (app must be running)
+py tools/make_walkthrough.py     # rebuild the silent video + recording script
 ```
 
 ## Test plan
 
 `python tests/run_checks.py` verifies file loading, row counts, duplicate and timestamp
-handling, every rule, the risk score, both classifier labels, the "I do not know" path, and
-the report sections. It exits with code 1 if a check fails.
+handling, every rule, the risk score, both classifier labels, the "I do not know" path, the
+report sections, and the walkthrough video, screenshots, and recording script. All 31 checks
+should pass; it exits with code 1 if a check fails.
 
 ## Evidence for the badges
 

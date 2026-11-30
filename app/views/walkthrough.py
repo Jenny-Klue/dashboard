@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Page 2: the narrated guide to the whole project."""
+"""Page 2: the silent, screenshot-led guide to the whole project."""
 
 from __future__ import annotations
 
@@ -13,11 +13,10 @@ from theme import footer, hero, note, section
 def render(bundle: DataBundle) -> None:
     hero(
         "Video walkthrough",
-        "A narrated guide to the whole app: how to run it, what each page shows, how the "
-        "rules and risk score work, and how the incident report is built.",
+        "Real dashboard screenshots, one explained slide at a time, ready for your own voice.",
         [
-            "4 min 37 sec",
-            "Narrated slides",
+            "23 screenshots",
+            "No audio track",
             "Fictional data only",
         ],
     )
@@ -44,21 +43,25 @@ def render(bundle: DataBundle) -> None:
         )
     with help_column:
         st.caption(
-            "The video lives in `videos/walkthrough.mp4`. Use the controls to pause, rewind, "
-            "or turn on full screen. It plays offline and contains no personal information."
+            "The video lives in `videos/walkthrough.mp4` and has no audio track. Each slide "
+            "shows a real screenshot of a dashboard section with a short explanation of "
+            "what it is and what it does. Pause, rewind, or go full screen while you read "
+            "the script below in your own voice."
         )
 
-    section("Read along", "The same explanation, in text")
+    section("Read along", "Your recording script - read each section over its slide")
     if WALKTHROUGH_TRANSCRIPT.is_file():
-        with st.expander("Full transcript (12 sections)", expanded=False):
+        with st.expander("Full recording script (12 sections + screenshot guide)", expanded=False):
             st.markdown(WALKTHROUGH_TRANSCRIPT.read_text(encoding="utf-8"))
     else:
-        st.info("Rebuild the video to also rebuild its transcript.")
+        st.info("Rebuild the video to also rebuild the recording script.")
 
     note(
-        "<strong>How it was made:</strong> the slides are drawn with Pillow, the voice uses "
-        "the Windows speech engine, and <code>tools/make_walkthrough.py</code> combines them "
-        "into this MP4. Edit that script and run it again to change the explanation."
+        "<strong>How it was made:</strong> "
+        "<code>tools/capture_walkthrough_shots.py</code> crops real sections from the "
+        "running app into <code>videos/screens/</code>, then "
+        "<code>tools/make_walkthrough.py</code> draws each slide with Pillow and encodes "
+        "the MP4 without audio, so the voice is yours."
     )
 
     st.caption(f"Video: {WALKTHROUGH_VIDEO.relative_to(WALKTHROUGH_VIDEO.parents[1])}")

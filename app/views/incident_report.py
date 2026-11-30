@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Page 4: checklist, analyst notes, and the generated incident report."""
+"""Page 5: analyst notes and the generated incident report."""
 
 from __future__ import annotations
 
@@ -9,17 +9,6 @@ from config import ANALYST_NAME, BRAND_NAME, REPORTS_DIR, SHIFT_LABEL
 from data_loader import DataBundle
 from report_builder import build_context, build_markdown, key_findings
 from theme import footer, hero, note, section
-
-CHECKLIST = [
-    "The dashboard starts without errors.",
-    "Login, network, and message data are visible.",
-    "At least three metrics and two alert rules are working.",
-    "At least one chart and the message checker are working.",
-    "The three most important findings have evidence attached.",
-    "The risk level is explained in my own words.",
-    "Screenshots are saved in the screenshots folder.",
-    "The report contains toy data only, with no private information.",
-]
 
 
 def render(bundle: DataBundle) -> None:
@@ -45,18 +34,9 @@ def render(bundle: DataBundle) -> None:
     metrics[2].metric("High", risk["counts"]["High"])
     metrics[3].metric("Messages analysed", len(bundle.messages))
 
-    checklist_column, download_column = st.columns([1.1, 1], gap="large")
+    notes_column, download_column = st.columns([1.1, 1], gap="large")
 
-    with checklist_column:
-        section("Final product checklist", "Tick each item when it is true")
-        checked = 0
-        for index, item in enumerate(CHECKLIST):
-            if st.checkbox(item, key=f"report_check_{index}"):
-                checked += 1
-        st.progress(checked / len(CHECKLIST), text=f"{checked} of {len(CHECKLIST)} complete")
-        if checked == len(CHECKLIST):
-            st.success("Checklist complete. The project is ready to showcase.", icon="\u2705")
-
+    with notes_column:
         section("Analyst notes", "Saved with your report draft")
         notes = st.text_area(
             "Notes for the report",
