@@ -6,8 +6,7 @@ The walkthrough MP4 has no audio. Read each section in your own voice while its 
 
 Welcome to the Odin Fit Cyber Defence Command Centre. This project is a practice
 dashboard for learning how a defensive analyst reads log files and turns alerts
-into an incident report. It is built for the FIT Phase 2 Cyber Security project,
-but the brand, analyst name, thresholds, and data have been personalised.
+into an incident report. It's built for the FIT Phase 2 Cyber Security project.
 
 Everything you see is fictional. The people, devices, addresses, and events exist
 only in four small CSV files. That means you can click every button, change every
@@ -21,7 +20,7 @@ explain what is happening behind every chart and number on the screen.
 
 ## 2. Safety comes first
 
-Before we look at any evidence, we need the most important rule: this is a safe
+Before we look at any evidence, we need to look at the most important rule: this is a safe
 lab. Nothing in this project touches a real system. Do not scan a real network,
 do not try logins on a real account, do not test a real website, and do not
 investigate a real person. The only evidence here comes from the toy CSV files in
@@ -29,12 +28,8 @@ the data folder.
 
 You will see that rule in the sidebar on every page. It is a green safety card
 with a lock icon. The same warning appears at the end of the generated incident
-report and in the footer of each page. That repetition is deliberate: a good
+report and in the footer of each page. That repetition is deliberate, a good
 defensive analyst always states the scope of their evidence.
-
-This is also why the project can be shared for a school showcase. It demonstrates
-defensive thinking, careful evidence handling, and clear communication without
-any risk to anyone outside the practice story.
 
 ## 3. Run it from one folder
 
@@ -44,11 +39,11 @@ router, the four page modules, the detection rules, the classifier, the chart
 helpers, and the config file. The data folder holds four CSV files. Reports holds
 the finished Markdown incident report and a blank template. Screenshots holds
 the evidence images. Tests holds the automated check script. There are also two
-tool folders: tools builds this video, and videos stores the MP4 and transcript.
+tool folders, and videos stores the MP4 and transcript.
 
 Open a terminal in FIT Program. Install the Python packages once with: py minus
 m pip install minus r requirements dot txt. From then on, start the app with: py
-minus m streamlit run app slash dashboard dot p y. The py launcher chooses the
+-m streamlit run app/dashboard dot p y. The py launcher chooses the
 right Python on Windows, and minus m runs the installed Streamlit module.
 
 Streamlit prints a local address, usually localhost colon eight five zero one.
@@ -327,4 +322,3 @@ Every screenshot in the video is a real crop from the dashboard. This is what ea
 - `findings.png` - **Auto-generated findings**: The report pulls the top alerts straight from the rules, so findings cannot drift.
 - `reporttext.png` - **Finished report**: The Markdown preview shows summary, findings, risk, actions, and the safety statement.
 
-All names, addresses, and events in this video are fictional practice data.
