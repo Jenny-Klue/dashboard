@@ -71,7 +71,7 @@ def suspicious_signals(
     signals = [
         (str(vocabulary[index]), float(difference[index]))
         for index in order
-        if " " not in str(vocabulary[index])
+        if " " not in str(vocabulary[index]) and difference[index] > 0
     ]
     return signals[:limit]
 

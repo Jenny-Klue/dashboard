@@ -15,7 +15,7 @@ from classifier import (
     train,
 )
 from data_loader import DataBundle
-from theme import footer, hero, note, predict_card, section
+from theme import footer, glossary, hero, note, predict_card, section
 
 EXAMPLES = [
     "",
@@ -26,6 +26,18 @@ EXAMPLES = [
     "You won a prize claim it now",
     "Your parcel is held pay the fee now",
 ]
+
+
+@st.cache_data(show_spinner=False)
+def _trained(messages: pd.DataFrame):
+    """Fit the toy model once per version of the messages table."""
+    return train(messages)
+
+
+@st.cache_data(show_spinner=False)
+def _accuracy(messages: pd.DataFrame):
+    """Cross-validation is the slowest step, so cache it too."""
+    return cross_validated_accuracy(messages)
 
 
 def _style_predictions(frame: pd.DataFrame):
@@ -40,8 +52,9 @@ def _style_predictions(frame: pd.DataFrame):
 
 def render(bundle: DataBundle) -> None:
     messages = bundle.messages
-    vectorizer, model = train(messages)
-    accuracy = cross_validated_accuracy(messages)
+    vectorizer, model = _trained(messages)
+    accuracy = _accuracy(messages)
+    accuracy_text = f"{accuracy:.0%}" if accuracy else "n/a"
     suspicious_examples = int((messages["label"] == "suspicious").sum())
     safe_examples = int((messages["label"] == "safe").sum())
 
@@ -52,7 +65,7 @@ def render(bundle: DataBundle) -> None:
         "one clue among several.",
         [
             f"{len(messages)} labelled training messages",
-            f"Cross-validated accuracy <strong>{accuracy:.0%}</strong>",
+            f"Cross-validated accuracy <strong>{accuracy_text}</strong>",
             "Toy model - not a real mail filter",
         ],
     )
@@ -63,7 +76,7 @@ def render(bundle: DataBundle) -> None:
     metrics[2].metric("Suspicious examples", suspicious_examples)
     metrics[3].metric(
         "Cross-validated accuracy",
-        f"{accuracy:.0%}" if accuracy else "n/a",
+        accuracy_text,
         help="Measured on messages the model did not train on",
     )
 
@@ -117,7 +130,23 @@ def render(bundle: DataBundle) -> None:
         note(
             "<strong>Model warning:</strong> this is a toy model trained on a few dozen "
             "messages. Cyber defenders use predictions as clues, not final proof, and always "
-            "check the sender and the link."
+            "check the sender and the link. With only 44 training messages, a confident wrong "
+            "answer is always possible - never rely on this for real security work."
+        )
+
+        glossary(
+            [
+                ("Naive Bayes", "A simple probabilistic classifier that counts how often each word "
+                 "appears in safe vs suspicious training messages. It does not understand meaning, "
+                 "sender reputation, or link safety - it only finds word patterns."),
+                ("Prediction", "The model's best guess (safe/suspicious/unknown). It is a clue, "
+                 "not proof. Always verify independently."),
+                ("Confidence", "The model's internal percentage about its own guess. High confidence "
+                 "can still be wrong with toy data."),
+                ("Cross-validation", "We measure accuracy by leaving some messages out of training "
+                 "and testing on them only. With 44 messages, this is a rough estimate, not a "
+                 "reliable scientific metric."),
+            ]
         )
 
     with learn_column:
@@ -135,7 +164,7 @@ def render(bundle: DataBundle) -> None:
     training_accuracy = scored["correct"].mean()
     st.caption(
         f"Training-set accuracy is {training_accuracy:.0%}, but that only shows the model has "
-        f"memorised these examples. The honest estimate is the {accuracy:.0%} cross-validated "
+        f"memorised these examples. The honest estimate is the {accuracy_text} cross-validated "
         "score at the top of the page."
     )
 

@@ -22,7 +22,7 @@ from detections import (
     risk_score,
     severity_counts,
 )
-from theme import footer, hero, note, section, style_severity
+from theme import footer, glossary, hero, note, section, style_severity
 
 
 def _event_view(factory: pd.DataFrame) -> pd.DataFrame:
@@ -79,19 +79,42 @@ def render(bundle: DataBundle) -> None:
     with story_column:
         st.markdown("#### What happened, in order")
         story = alerts[alerts["severity"].isin(["Critical", "High"])].head(4)
-        for row in story.itertuples():
-            st.markdown(f"- **{row.time} &middot; {row.severity} &middot; {row.rule}** - {row.evidence}")
-        st.markdown(
-            f"**Why this matters:** {risk['message']} The two Critical rows are the same "
-            "admin session: a successful login after repeated failures, followed by a file "
-            "download. Treat that chain as the main incident and the rest as supporting findings."
-        )
+        if story.empty:
+            st.info(
+                "No Critical or High alerts fired in this practice log. Read the Medium and "
+                "Low alerts below as routine follow-up work."
+            )
+        else:
+            for row in story.itertuples():
+                st.markdown(
+                    f"- **{row.time} &middot; {row.severity} &middot; {row.rule}** - {row.evidence}"
+                )
+            st.markdown(
+                f"**Why this matters:** {risk['message']} The Critical rows are the same admin "
+                "session: a successful login after repeated failures, followed by a file "
+                "download. Treat that chain as the main incident and the rest as supporting "
+                "findings."
+            )
 
     note(
         f"<strong>Threshold honesty:</strong> the burst rule needs "
         f"{LOGIN_WINDOW_MINUTES} minutes of context. Three failures can be a typo - the "
         "thabo alert stays Medium for that reason. A defender explains why an alert might be "
         "benign, not just why it fired."
+    )
+
+    glossary(
+        [
+            ("Timeline", "A scatter plot of every factory event, ordered by time and device. "
+             "Colour shows severity; a dashed red line marks the first Critical event."),
+            ("Risk score", "A teaching total of weighted alerts (Critical=20, High=8, Medium=3, Low=1), "
+             "capped at 100. It uses only alerts, not raw log volume."),
+            ("Critical chain", "When the same session produces repeated failed logins, a success, "
+             "and then a file download — treat the whole chain as one incident, not separate nuisances."),
+            ("Defensive actions", "Ordered steps: contain the admin session first, then tighten "
+             "lockout, add MFA, and control USB usage. The risk gauge always uses every alert, "
+             "so filtering the table never changes the score."),
+        ]
     )
 
     # ------------------------------------------------------------ filters
@@ -143,7 +166,10 @@ def render(bundle: DataBundle) -> None:
         st.pyplot(charts.event_timeline(timeline_data))
 
     # ------------------------------------------------------------- alerts
-    section("Rule-based alerts", "Click an alert ID in the table to read the linked action")
+    section(
+        "Rule-based alerts",
+        "The evidence column explains why each rule fired; the ordered actions are below",
+    )
     if visible_alerts.empty:
         st.success("No alerts match the current filters.")
     else:

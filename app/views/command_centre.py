@@ -18,7 +18,7 @@ from config import (
 )
 from data_loader import DataBundle
 from detections import RULE_BOOK, severity_counts, simple_alerts
-from theme import footer, hero, note, section, style_severity
+from theme import footer, glossary, hero, note, section, style_severity
 
 
 def _highlight_result(frame):
@@ -103,9 +103,9 @@ def render(bundle: DataBundle) -> None:
         st.pyplot(charts.network_by_device(network))
 
     note(
-        f"<strong>How to read this:</strong> {TEAM_NAME} uses three simple starter rules. "
-        "An alert means 'check this', not 'this is an attack'. The evidence column always "
-        "shows the rows that caused the alert."
+        f"<strong>How to read this:</strong> {TEAM_NAME} uses two starter rules on this page, "
+        "R1 and R2. An alert means 'check this', not 'this is an attack'. The evidence column "
+        "always shows the rows that caused the alert."
     )
 
     # ------------------------------------------------------------ alerts
@@ -129,13 +129,19 @@ def render(bundle: DataBundle) -> None:
         login_view = login_view[login_view["result"] == result_choice]
 
     st.caption(f"{len(login_view)} of {len(logins)} login rows shown")
-    st.dataframe(
-        _highlight_result(login_view[["time", "user", "device", "result", "location"]]),
-        hide_index=True,
-        width="stretch",
-        height=320,
-        alt="Filtered login events",
-    )
+    if login_view.empty:
+        st.info(
+            "No login rows match these filters. Pick more users, or set Result to "
+            "All results."
+        )
+    else:
+        st.dataframe(
+            _highlight_result(login_view[["time", "user", "device", "result", "location"]]),
+            hide_index=True,
+            width="stretch",
+            height=320,
+            alt="Filtered login events",
+        )
     st.download_button(
         "Download this login view",
         login_view[["time", "user", "device", "result", "location"]].to_csv(index=False).encode(),
@@ -154,17 +160,20 @@ def render(bundle: DataBundle) -> None:
     network_view["flag"] = [
         "Review" if flagged else "Normal" for flagged in network_view["flagged"]
     ]
-    st.dataframe(
-        network_view[["time", "device", "destination", "bytes_sent", "category", "flag"]],
-        hide_index=True,
-        width="stretch",
-        height=320,
-        column_config={
-            "bytes_sent": st.column_config.NumberColumn("bytes sent", format="%d"),
-            "flag": st.column_config.TextColumn("analyst flag"),
-        },
-        alt="Filtered network events with category and analyst flag",
-    )
+    if network_view.empty:
+        st.info("No network rows match this category filter. Choose at least one category.")
+    else:
+        st.dataframe(
+            network_view[["time", "device", "destination", "bytes_sent", "category", "flag"]],
+            hide_index=True,
+            width="stretch",
+            height=320,
+            column_config={
+                "bytes_sent": st.column_config.NumberColumn("bytes sent", format="%d"),
+                "flag": st.column_config.TextColumn("analyst flag"),
+            },
+            alt="Filtered network events with category and analyst flag",
+        )
     st.download_button(
         "Download this network view",
         network_view.to_csv(index=False).encode(),
@@ -209,6 +218,33 @@ def render(bundle: DataBundle) -> None:
             "Every file loaded with the expected row count, no duplicate rows, and no empty "
             "cells. All data is fictional."
         )
+
+    glossary(
+        [
+            ("KPI", "Key Performance Indicator - a headline number that summarises the shift "
+             "state (events, failed logins, alerts, messages)."),
+            ("Alert", "A prompt to check evidence. An alert means 'look at this', not "
+             "'this is an attack'."),
+            ("Severity", "Urgency level: Critical (red) → High (orange) → Medium (yellow) "
+             "→ Low (green). Colour-coded throughout the dashboard."),
+            ("Risk score", "A teaching total of weighted alerts (Critical=20, High=8, "
+             "Medium=3, Low=1), capped at 100. Uses only alerts, not raw log volume. "
+             "Not a scientific measurement."),
+            ("Evidence", "The specific rows, times, usernames, IP addresses, and details "
+             "that caused a rule to fire. Always quote evidence in your report."),
+            ("Naive Bayes", "The small word-counting classifier on the Message Checker page. "
+             "It counts word frequencies and word-pairs. It does not understand meaning, "
+             "sender reputation, or link safety - it only finds patterns."),
+            ("Toy data", "Fictional practice logs. No real network, account, or person is "
+             "used anywhere in this project. You can click, filter, and make mistakes safely."),
+            ("KPI cards", "The four large numbers at the top of each page: Events analysed, "
+             "Failed logins, Alerts raised, Suspicious messages. They update instantly when "
+             "you apply filters."),
+            ("Filter", "Narrows the table/timeline to matching rows. Severity, device, user, "
+             "and 'Only alerts' filters are available. The risk score always uses every alert, "
+             "so filtering never changes it."),
+        ]
+    )
 
     st.caption(f"Shift: {SHIFT_LABEL}")
     footer()

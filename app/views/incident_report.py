@@ -3,12 +3,58 @@
 
 from __future__ import annotations
 
+import io
+import zipfile
+
 import streamlit as st
 
-from config import ANALYST_NAME, BRAND_NAME, REPORTS_DIR, SHIFT_LABEL
+from config import (
+    ANALYST_NAME,
+    BRAND_NAME,
+    DATA_DIR,
+    REPORTS_DIR,
+    SCREENSHOTS_DIR,
+    SHIFT_LABEL,
+    WALKTHROUGH_TRANSCRIPT,
+)
 from data_loader import DataBundle
 from report_builder import build_context, build_markdown, key_findings
-from theme import footer, hero, note, section
+from theme import footer, glossary, hero, note, section
+
+
+@st.cache_data(show_spinner=False)
+def _evidence_zip(report_markdown: str, alerts_csv: str) -> bytes:
+    """Bundle the report, raw data, and page screenshots into one download."""
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("Incident_Report.md", report_markdown)
+        archive.writestr("factory_alerts.csv", alerts_csv)
+        archive.writestr(
+            "README_evidence.txt",
+            "Odin Fit Cyber Defence Command Centre - evidence bundle\n"
+            "All data is fictional practice data.\n\n"
+            "data/         raw CSV logs used by the dashboard\n"
+            "screenshots/  one screenshot of every page\n"
+            "reports/      blank report template\n"
+            "videos/       walkthrough recording script\n",
+        )
+        for name in (
+            "login_logs.csv",
+            "network_logs.csv",
+            "messages.csv",
+            "factory_security_logs.csv",
+        ):
+            path = DATA_DIR / name
+            if path.is_file():
+                archive.write(path, f"data/{name}")
+        for shot in sorted(SCREENSHOTS_DIR.glob("*.png")):
+            archive.write(shot, f"screenshots/{shot.name}")
+        template = REPORTS_DIR / "Incident_Report_Template.md"
+        if template.is_file():
+            archive.write(template, "reports/Incident_Report_Template.md")
+        if WALKTHROUGH_TRANSCRIPT.is_file():
+            archive.write(WALKTHROUGH_TRANSCRIPT, "videos/Walkthrough_Transcript.md")
+    return buffer.getvalue()
 
 
 def render(bundle: DataBundle) -> None:
@@ -52,6 +98,16 @@ def render(bundle: DataBundle) -> None:
     with download_column:
         section("Download evidence", "Everything a facilitator needs to check")
         report_markdown = build_markdown(context, notes=notes)
+        alerts_csv = context["factory_alerts"].to_csv(index=False)
+        st.download_button(
+            "Download everything (ZIP)",
+            _evidence_zip(report_markdown, alerts_csv),
+            file_name="OdinFit_Evidence_Bundle.zip",
+            mime="application/zip",
+            key="report_download_zip",
+            width="stretch",
+        )
+        st.caption("The ZIP holds the report, all four raw CSVs, and a screenshot of every page.")
         st.download_button(
             "Download Incident_Report.md",
             report_markdown.encode("utf-8"),
@@ -62,7 +118,7 @@ def render(bundle: DataBundle) -> None:
         )
         st.download_button(
             "Download the factory alerts (CSV)",
-            context["factory_alerts"].to_csv(index=False).encode(),
+            alerts_csv.encode(),
             file_name="factory_alerts.csv",
             mime="text/csv",
             key="report_download_alerts",
@@ -101,7 +157,27 @@ def render(bundle: DataBundle) -> None:
     note(
         "<strong>Before you submit:</strong> read the generated report and rewrite the summary "
         "and reflection in your own voice. A strong report explains the evidence and admits "
-        "what it cannot prove."
+        "what it cannot prove. Quote the evidence rows by their time/username/device so "
+        "anyone can verify the finding."
+    )
+
+    glossary(
+        [
+            ("Incident report", "A Markdown document that summarises your findings, risk "
+             "assessment, and recommended actions. It is built from the same rules as the "
+             "dashboard, so the numbers cannot drift apart."),
+            ("Executive summary", "A one-paragraph statement of what happened, what is "
+             "risky, and what should be done next. This is the most-read section."),
+            ("Findings", "The evidence-based statements that describe each alert, its "
+             "severity, the rows that caused it, and the recommended defensive action."),
+            ("Risk assessment", "The section that maps the total risk score to a band "
+             "(Guarded/Elevated/Moderate/High) and explains what that means for the shift."),
+            ("Recommended actions", "Ordered defensive steps: contain the admin session, "
+             "then tighten lockout, add MFA, and control USB usage. Always begin with the "
+             "highest-risk finding."),
+            ("Safety statement", "The closing remark that reminds everyone this is fictional "
+             "practice data and real systems must never be tested without proper authorisation."),
+        ]
     )
 
     footer()

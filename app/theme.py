@@ -92,7 +92,9 @@ def inject_css() -> None:
             border-radius: 14px;
             padding: 15px 18px;
             height: 100%;
+            transition: transform .15s ease, border-color .15s ease;
         }}
+        [data-testid="stMetric"]:hover {{ transform: translateY(-2px); border-color: #2a4564; }}
         [data-testid="stMetricLabel"] p {{
             text-transform: uppercase; letter-spacing: .11em; font-size: .66rem !important;
             color: #8ba2bb !important; font-weight: 600; white-space: normal !important;
@@ -109,7 +111,7 @@ def inject_css() -> None:
             font-family: 'Space Grotesk', sans-serif; font-size: 1.12rem; letter-spacing: .01em;
             color: #eaf2ff; margin: 0;
         }}
-        .nt-section span {{ color: #7e93ab; font-size: .82rem; }}
+        .nt-section span {{ color: #8ba2bb; font-size: .82rem; }}
         .nt-rule {{ height: 1px; background: linear-gradient(90deg, #23364d, transparent); margin: 6px 0 16px; }}
 
         /* ------------------------------------------------------- severity */
@@ -148,7 +150,7 @@ def inject_css() -> None:
             padding: 11px 15px; border-radius: 0 10px 10px 0; color: #b9cee4; font-size: .86rem;
         }}
         .nt-footer {{
-            color: #6d8299; font-size: .76rem; margin-top: 34px; padding-top: 14px;
+            color: #869cb2; font-size: .76rem; margin-top: 34px; padding-top: 14px;
             border-top: 1px solid #1b2938;
         }}
         div[data-testid="stSidebar"] .block-container {{ padding-top: 1.1rem; }}
@@ -160,6 +162,59 @@ def inject_css() -> None:
         .nt-side-brand svg {{ width: 26px; height: 26px; }}
         .nt-side-brand b {{ color: #eaf3ff; font-size: .86rem; display: block; }}
         .nt-side-brand small {{ color: #8097b0; font-size: .68rem; }}
+
+        /* -------------------------------------------------- interactions */
+        [data-testid="stDownloadButton"] button {{
+            border-radius: 10px; border: 1px solid #24405e;
+            transition: border-color .15s ease, background .15s ease;
+        }}
+        [data-testid="stDownloadButton"] button:hover {{
+            border-color: {ACCENT}; background: rgba(90,176,255,.10);
+        }}
+        [data-testid="stExpander"] {{
+            border: 1px solid #1e2d42; border-radius: 12px;
+            background: rgba(13,23,36,.45);
+        }}
+        a:focus-visible, button:focus-visible, input:focus-visible,
+        textarea:focus-visible, select:focus-visible, [role="button"]:focus-visible {{
+            outline: 2px solid #7fc4ff; outline-offset: 2px;
+        }}
+
+        /* --------------------------------------------------- sidebar nav */
+        [data-testid="stSidebar"] [data-testid="stRadio"] > div {{ gap: 2px; }}
+        [data-testid="stSidebar"] [data-testid="stRadio"] label {{
+            padding: 7px 10px; border-radius: 9px; border: 1px solid transparent;
+            transition: background .15s ease, border-color .15s ease;
+        }}
+        [data-testid="stSidebar"] [data-testid="stRadio"] label:hover {{
+            background: rgba(90,176,255,.08); border-color: #1e2d42;
+        }}
+        [data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked) {{
+            background: rgba(90,176,255,.13);
+            border-color: rgba(90,176,255,.42);
+            box-shadow: inset 3px 0 0 {ACCENT};
+        }}
+
+        /* ------------------------------------------------------ responsive */
+        @media (max-width: 720px) {{
+            .block-container {{ padding: 1.1rem .8rem 2rem; }}
+            .nt-hero {{ padding: 18px; border-radius: 14px; }}
+            .nt-hero h1 {{ font-size: 1.5rem; }}
+            .nt-hero-row {{ gap: 12px; }}
+            .nt-mark {{ width: 44px; height: 44px; flex-basis: 44px; border-radius: 11px; }}
+            .nt-mark svg {{ width: 26px; height: 26px; }}
+            .nt-hero p {{ font-size: .88rem; }}
+            .nt-section {{ flex-wrap: wrap; gap: 2px 10px; margin-top: 20px; }}
+            .nt-section h2 {{ font-size: 1rem; }}
+            .nt-section span {{ font-size: .76rem; }}
+            [data-testid="stMetric"] {{ padding: 12px 14px; }}
+        }}
+        @media (prefers-reduced-motion: reduce) {{
+            [data-testid="stMetric"], [data-testid="stDownloadButton"] button,
+            [data-testid="stSidebar"] [data-testid="stRadio"] label {{
+                transition: none; transform: none;
+            }}
+        }}
         </style>
         """,
         unsafe_allow_html=True,
@@ -222,6 +277,13 @@ def footer() -> None:
         "investigated. Built for the FIT Phase 2 Cyber Security project.</div>",
         unsafe_allow_html=True,
     )
+
+
+def glossary(items: list[tuple[str, str]]) -> None:
+    """A beginner-friendly explainer folded away at the bottom of a page."""
+    with st.expander("New here? A 60-second glossary", expanded=False):
+        for term, meaning in items:
+            st.markdown(f"**{term}** - {meaning}")
 
 
 def style_severity(frame: pd.DataFrame, column: str = "severity") -> pd.io.formats.style.Styler:

@@ -11,6 +11,7 @@ The app is a learning tool. Every log row is fictional practice data.
 from __future__ import annotations
 
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 # Allow `import config`, `from views import ...` no matter which folder the
@@ -23,7 +24,7 @@ import streamlit as st
 
 from config import ANALYST_NAME, PROJECT_NAME, SHIFT_LABEL, TEAM_NAME
 from data_loader import load_all
-from theme import SHIELD_SVG, inject_css
+from theme import SHIELD_SVG, inject_css, glossary
 from views import (
     command_centre,
     incident_report,
@@ -55,7 +56,7 @@ PAGES = {
 }
 
 
-def sidebar(bundle) -> callable:
+def sidebar(bundle) -> Callable[[object], None]:
     """Brand block, navigation, and the safety reminder."""
     with st.sidebar:
         st.markdown(
@@ -74,6 +75,11 @@ def sidebar(bundle) -> callable:
             list(PAGES),
             label_visibility="collapsed",
             key="nav",
+        )
+
+        st.caption(
+            "First time? The Walkthrough page gives a silent, screenshot-led tour of every "
+            "screen. Each slide shows a real dashboard crop with a short explanation."
         )
 
         st.divider()

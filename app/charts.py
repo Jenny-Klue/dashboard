@@ -190,6 +190,8 @@ def event_timeline(factory: pd.DataFrame) -> plt.Figure:
 def event_type_counts(factory: pd.DataFrame) -> plt.Figure:
     """How many events of each type were logged."""
     counts = factory["event_type"].value_counts().sort_values()
+    if counts.empty:
+        counts = pd.Series({"no events": 0})
     colours = [
         SEVERITY_COLORS["Critical"] if event_type in ("FILE_DOWNLOAD", "USB_INSERTED")
         else ACCENT
@@ -199,7 +201,7 @@ def event_type_counts(factory: pd.DataFrame) -> plt.Figure:
     bars = axes.barh(counts.index, counts.values, color=colours, height=0.6)
     axes.bar_label(bars, padding=3, color=TEXT, fontsize=8)
     axes.set_xlabel("events", color=MUTED, fontsize=8)
-    axes.set_xlim(0, counts.max() * 1.18)
+    axes.set_xlim(0, max(float(counts.max()) * 1.18, 1.0))
     axes.grid(axis="x", visible=False)
     axes.grid(axis="y", visible=False)
     return figure
@@ -234,7 +236,7 @@ def suspicious_signals(signals: list[tuple[str, float]]) -> plt.Figure:
     bars = axes.barh(labels, values, color=SEVERITY_COLORS["High"], height=0.55)
     axes.bar_label(bars, fmt="%.1f", padding=3, color=TEXT, fontsize=7.5)
     axes.set_xlabel("relative suspicion weight", color=MUTED, fontsize=8)
-    axes.set_xlim(0, max(values) * 1.22 if max(values) else 1)
+    axes.set_xlim(0, max(float(max(values, default=0)) * 1.22, 0.1))
     axes.grid(axis="x", visible=False)
     axes.grid(axis="y", visible=False)
     return figure
